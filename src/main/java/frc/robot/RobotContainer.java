@@ -33,6 +33,7 @@ import frc.robot.commands.rollers.Outtake;
 import frc.robot.commands.swerve.AutoAlignToCoral;
 import frc.robot.commands.swerve.DisplaceAlgae;
 import frc.robot.commands.swerve.DriveCommands;
+import frc.robot.commands.swerve.DriveToCoral;
 import frc.robot.constants.FieldConstants;
 import frc.robot.constants.GlobalConstants;
 import frc.robot.constants.Ports;
@@ -139,9 +140,10 @@ public class RobotContainer {
         driver.start().onTrue(Commands.runOnce(() -> swerve.setPose(FieldConstants.kFrontReefPose))); // odometry reset
         driver.back().onTrue(new ClimbToPos(climb, () -> ClimbGoal.STOW)); // stow the climber
 
-        driver.a() // stow elevator
-                .onTrue(new StowReset(this)
-                        .andThen(new InstantCommand(() -> elevator.setCurrentGoal(ElevatorGoal.INTAKE), elevator)));
+        // driver.a() // stow elevator
+        //         .onTrue(new StowReset(this)
+        //                 .andThen(new InstantCommand(() -> elevator.setCurrentGoal(ElevatorGoal.INTAKE), elevator)));
+        driver.a().onTrue(new DriveToCoral(this, new Pose2d(0.683, 7.388, new Rotation2d())));
 
         driver.b() // climb
                 .onTrue(Commands.parallel(
@@ -333,6 +335,9 @@ public class RobotContainer {
         NamedCommands.registerCommand("Stow", new SafeElevate(this, () -> ElevatorGoal.STOW));
 
         NamedCommands.registerCommand(
+                "Drive to Coral", new DriveToCoral(this, new Pose2d(0.683, 7.388, new Rotation2d())));
+
+        NamedCommands.registerCommand(
                 "Reset Odometry Left",
                 new InstantCommand(() ->
                         swerve.setPose(AllianceFlipUtil.apply(new Pose2d(7.23, 6.35, Rotation2d.fromDegrees(-160))))));
@@ -374,7 +379,7 @@ public class RobotContainer {
             }
         }
         // PathPlannerAuto rightSide = new PathPlannerAuto("3-Coral-Left-Odometry", true);
-        chooser.addOption("3-Coral-Right-Odometry", new PathPlannerAuto("3-Coral-Left-Odometry", true));
+        chooser.addOption("3-Coral-Right-Odometry", new PathPlannerAuto("3-Coral-Left", true));
         return chooser;
     }
 }
