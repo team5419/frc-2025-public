@@ -8,11 +8,12 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.RobotContainer;
 import frc.robot.subsystems.swerve.Swerve;
+import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 
 public class DriveToCoral extends Command {
     private final Swerve swerve;
-    private final Pose2d notePose;
+    private final Supplier<Pose2d> notePose;
 
     // Tunables
     private static final double kP_POS = 2.0; // m/s per meter
@@ -24,7 +25,7 @@ public class DriveToCoral extends Command {
     // If intake is offset from robot center, specify here (robot-relative, forward is +x)
     private static final Translation2d intakeOffset = new Translation2d(0.3, 0.0);
 
-    public DriveToCoral(RobotContainer robot, Pose2d notePose) {
+    public DriveToCoral(RobotContainer robot, Supplier<Pose2d> notePose) {
         this.swerve = robot.getSwerve();
         this.notePose = notePose;
         addRequirements(swerve);
@@ -39,7 +40,7 @@ public class DriveToCoral extends Command {
     public void execute() {
         Pose2d curPose = swerve.getPose(); // robot pose in field frame
         Translation2d curT = curPose.getTranslation();
-        Translation2d noteT = notePose.getTranslation();
+        Translation2d noteT = notePose.get().getTranslation();
 
         // Vector from note to robot
         Translation2d noteToRobot = curT.minus(noteT);
@@ -91,7 +92,7 @@ public class DriveToCoral extends Command {
 
         // Drive (field-relative)
         swerve.runVelocity(ChassisSpeeds.fromFieldRelativeSpeeds(vx, vy, omega, curPose.getRotation()));
-        Logger.recordOutput("Coral/Target", notePose);
+        Logger.recordOutput("Coral/Target", notePose.get());
         Logger.recordOutput("Coral/Is Running in Auto", DriverStation.isAutonomous());
     }
 
@@ -105,7 +106,7 @@ public class DriveToCoral extends Command {
     public boolean isFinished() {
         Pose2d curPose = swerve.getPose();
         Translation2d curT = curPose.getTranslation();
-        Translation2d noteT = notePose.getTranslation();
+        Translation2d noteT = notePose.get().getTranslation();
 
         Translation2d noteToRobot = curT.minus(noteT);
         Translation2d approachDir =

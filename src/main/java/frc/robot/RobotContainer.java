@@ -11,6 +11,7 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -143,7 +144,7 @@ public class RobotContainer {
         // driver.a() // stow elevator
         //         .onTrue(new StowReset(this)
         //                 .andThen(new InstantCommand(() -> elevator.setCurrentGoal(ElevatorGoal.INTAKE), elevator)));
-        driver.a().onTrue(new DriveToCoral(this, new Pose2d(0.683, 7.388, new Rotation2d())));
+        driver.a().onTrue(new DriveToCoral(this, () -> oscillatingPose(new Pose2d(0.683, 7.388, new Rotation2d()))));
 
         driver.b() // climb
                 .onTrue(Commands.parallel(
@@ -323,6 +324,23 @@ public class RobotContainer {
         climb = tempClimb;
     }
 
+    public static Pose2d oscillatingPose(
+            Pose2d basePose, double amplitudeMeters, double frequencyHz, double timeSeconds) {
+        double dx = amplitudeMeters * Math.sin(2.0 * Math.PI * frequencyHz * timeSeconds);
+        return new Pose2d(basePose.getX() + dx, basePose.getY(), basePose.getRotation());
+    }
+
+    /** Convenience overload using current FPGA time and default amplitude/frequency. */
+    public static Pose2d oscillatingPose(Pose2d basePose) {
+        // Increased defaults: 0.25 m amplitude and 1.0 Hz frequency for more noticeable oscillation
+        return oscillatingPose(basePose, 0.25, 1.0, Timer.getFPGATimestamp());
+    }
+
+    /** Convenience overload using current FPGA time and provided amplitude/frequency. */
+    public static Pose2d oscillatingPose(Pose2d basePose, double amplitudeMeters, double frequencyHz) {
+        return oscillatingPose(basePose, amplitudeMeters, frequencyHz, Timer.getFPGATimestamp());
+    }
+
     /** Adds named commands to pathplanner */
     private void configNamedCommands() {
 
@@ -335,7 +353,8 @@ public class RobotContainer {
         NamedCommands.registerCommand("Stow", new SafeElevate(this, () -> ElevatorGoal.STOW));
 
         NamedCommands.registerCommand(
-                "Drive to Coral", new DriveToCoral(this, new Pose2d(0.683, 7.388, new Rotation2d())));
+                "Drive to Coral",
+                new DriveToCoral(this, () -> oscillatingPose(new Pose2d(0.683, 7.388, new Rotation2d()))));
 
         NamedCommands.registerCommand(
                 "Reset Odometry Left",

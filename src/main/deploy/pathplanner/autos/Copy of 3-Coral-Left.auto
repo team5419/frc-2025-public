@@ -155,12 +155,6 @@
           "data": {
             "commands": [
               {
-                "type": "path",
-                "data": {
-                  "pathName": "2L-csl"
-                }
-              },
-              {
                 "type": "sequential",
                 "data": {
                   "commands": [
@@ -189,6 +183,12 @@
                       }
                     }
                   ]
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "Drive to Coral"
                 }
               }
             ]
@@ -256,12 +256,6 @@
           "data": {
             "commands": [
               {
-                "type": "path",
-                "data": {
-                  "pathName": "2E-csl"
-                }
-              },
-              {
                 "type": "sequential",
                 "data": {
                   "commands": [
@@ -284,6 +278,12 @@
                       }
                     }
                   ]
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "Drive to Coral"
                 }
               }
             ]
