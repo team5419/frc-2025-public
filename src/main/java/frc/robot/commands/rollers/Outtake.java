@@ -11,7 +11,6 @@ import frc.robot.subsystems.pivot.Pivot.PivotGoal;
 import frc.robot.subsystems.roller.Roller;
 import frc.robot.subsystems.roller.Roller.RollerGoal;
 import java.util.function.BooleanSupplier;
-
 import org.littletonrobotics.junction.Logger;
 
 public class Outtake extends Command {
@@ -41,7 +40,7 @@ public class Outtake extends Command {
     public void execute() {
         pivot.setCurrentGoal(isL4.getAsBoolean() ? PivotGoal.L4 : PivotGoal.SHOOT);
         if (roller.hasCoral()) beamBreakExitDelay.reset();
-        Logger.recordOutput("Outtake/Time", totalOuttakeTimer.get());   
+        Logger.recordOutput("Outtake/Time", totalOuttakeTimer.get());
     }
 
     @Override
@@ -57,7 +56,8 @@ public class Outtake extends Command {
         return switch (GlobalConstants.getRobotType()) {
             case RADIUM_PROTO -> true;
             default -> beamBreakExitDelay.hasElapsed(0.1)
-                    || (DriverStation.isAutonomous() && totalOuttakeTimer.hasElapsed(0.5)) || GlobalConstants.getRobotType()==GlobalConstants.RobotType.SIMBOT;
+                    || (DriverStation.isAutonomous() && totalOuttakeTimer.hasElapsed(0.5))
+                    || GlobalConstants.getRobotType() == GlobalConstants.RobotType.SIMBOT;
         };
     }
 }
