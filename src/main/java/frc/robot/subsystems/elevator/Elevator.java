@@ -2,10 +2,14 @@ package frc.robot.subsystems.elevator;
 
 import static frc.robot.subsystems.elevator.ElevatorConstants.*;
 
-import edu.wpi.first.math.util.Units;
+import edu.wpi.first.units.Units;
+
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.RobotState;
 import frc.robot.constants.GlobalConstants;
 import frc.robot.constants.GlobalConstants.RobotType;
@@ -86,6 +90,24 @@ public class Elevator extends SubsystemBase {
         Logger.recordOutput("Elevator/Has reset pos", false);
         setBrakeMode(false);
     }
+
+        private final SysIdRoutine sysIdRoutine = new SysIdRoutine(
+            new SysIdRoutine.Config(
+                    null, // Use default ramp rate
+                    null, // Use default step voltage
+                    null, // Use default timeout
+                    (state) -> Logger.recordOutput("Elevator/SysIdState", state.toString())),
+            new SysIdRoutine.Mechanism(
+                    (voltage) -> io.runVolts(voltage.in(Units.Volts)), // Apply voltage
+                    (log) -> {
+                        log.motor("elevator")
+                                .voltage(Units.Volts.of(inputs.appliedVolts[0]))
+                                .linearPosition(Units.Meters.of(inputs.position[0]))
+                                .linearVelocity(Units.MetersPerSecond.of(inputs.velocityRotationsPerSecond[0]));
+                    },
+                    this)
+    );
+
 
     @Override
     public void periodic() {
@@ -222,6 +244,14 @@ public class Elevator extends SubsystemBase {
     public boolean atSimGoal() {
         return GlobalConstants.getRobotType() == RobotType.SIMBOT
                 && EqualsUtil.epsilonEquals(
-                        getPosition(), Units.feetToMeters(currentGoal.eleHeight.getAsDouble()), kPositionTolerance);
+                        getPosition(), edu.wpi.first.math.util.Units.feetToMeters(currentGoal.eleHeight.getAsDouble()), kPositionTolerance);
+    }
+
+    public Command sysIdQuasistatic(Direction direction) {
+    return sysIdRoutine.quasistatic(direction);
+    }
+
+    public Command sysIdDynamic(Direction direction) {
+        return sysIdRoutine.dynamic(direction);
     }
 }
